@@ -28,6 +28,7 @@ func corrigerLigne(ligne string) string {
 	ligne = corrigerMarqueursHex(ligne)
 	ligne = corrigerMarqueursBin(ligne)
 	ligne = corrigerMarqueursUp(ligne)
+	ligne = corrigerMarqueursLow(ligne)
 
 	return ligne
 }
@@ -78,6 +79,22 @@ func corrigerMarqueursUp(ligne string) string {
 		if mot == "(up)" {
 			if i > 0 {
 				mots[i-1] = strings.ToUpper(mots[i-1])
+			}
+			mots[i] = ""
+		}
+	}
+
+	ligne = strings.Join(mots, " ")
+	return strings.Join(strings.Fields(ligne), " ")
+}
+
+func corrigerMarqueursLow(ligne string) string {
+	mots := strings.Fields(ligne)
+
+	for i, mot := range mots {
+		if mot == "(low)" {
+			if i > 0 {
+				mots[i-1] = strings.ToLower(mots[i-1])
 			}
 			mots[i] = ""
 		}
