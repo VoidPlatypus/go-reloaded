@@ -23,38 +23,49 @@ func corrigerTexte(texte string) string {
 	return strings.Join(lignes, "\n")
 }
 
-// corrigerLigne corrige une seule ligne de texte.
 func corrigerLigne(ligne string) string {
-	// Étape 1 du PDF : les marqueurs (pour l'instant, seulement (hex)).
-	ligne = corrigerMarqueurs(ligne)
+
+	ligne = corrigerMarqueursHex(ligne)
+	ligne = corrigerMarqueursBin(ligne)
 
 	return ligne
 }
 
-// corrigerMarqueurs applique les marqueurs d'une ligne.
-// Pour l'instant, seulement (hex).
-func corrigerMarqueurs(ligne string) string {
-	// On coupe la ligne en mots.
+// corrigerMarqueursHex applique les marqueurs d'une ligne.
+func corrigerMarqueursHex(ligne string) string {
 	mots := strings.Fields(ligne)
 
-	// On regarde les mots un par un : i est le numéro du mot.
 	for i, mot := range mots {
 		if mot == "(hex)" {
-			// On change le mot d'avant, seulement s'il existe (sinon le programme planterait).
 			if i > 0 {
-				// On lit le mot d'avant comme un nombre hexadécimal (base 16).
 				nombre, err := strconv.ParseInt(mots[i-1], 16, 64)
-				// Si c'est bien un nombre, on le remplace par sa valeur en décimal (base 10).
 				if err == nil {
 					mots[i-1] = strconv.FormatInt(nombre, 10)
 				}
 			}
-			// On efface le marqueur.
 			mots[i] = ""
 		}
 	}
 
-	// On recolle les mots, puis on enlève les espaces en trop laissés par les marqueurs effacés.
+	ligne = strings.Join(mots, " ")
+	return strings.Join(strings.Fields(ligne), " ")
+}
+
+func corrigerMarqueursBin(ligne string) string {
+	mots := strings.Fields(ligne)
+
+	for i, mot := range mots {
+		if mot == "(bin)" {
+			if i > 0 {
+				nombre, err := strconv.ParseInt(mots[i-1], 2, 64)
+				if err == nil {
+					mots[i-1] = strconv.FormatInt(nombre, 10)
+				}
+			}
+			mots[i] = ""
+		}
+	}
+
 	ligne = strings.Join(mots, " ")
 	return strings.Join(strings.Fields(ligne), " ")
 }
