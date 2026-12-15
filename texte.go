@@ -22,9 +22,8 @@ func corrigerTexte(texte string) string {
 
 // corrigerLigne corrige une seule ligne de texte.
 func corrigerLigne(ligne string) string {
-	// strings.Fields coupe la ligne en mots et enlève les espaces en trop.
-	mots := strings.Fields(ligne)
+	// Étape 1 du PDF : les marqueurs (pour l'instant, seulement (hex)).
+	ligne = corrigerMarqueurs(ligne)
 
-	// On recolle les mots avec une seule espace entre eux.
-	return strings.Join(mots, " ")
+	return ligne
 }
