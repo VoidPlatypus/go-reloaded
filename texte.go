@@ -30,6 +30,7 @@ func corrigerLigne(ligne string) string {
 	ligne = corrigerMarqueursUp(ligne)
 	ligne = corrigerMarqueursLow(ligne)
 	ligne = corrigerMarqueursCap(ligne)
+	ligne = corrigerMarqueursAvecNombre(ligne)
 
 	return ligne
 }
@@ -119,4 +120,33 @@ func corrigerMarqueursCap(ligne string) string {
 
 	ligne = strings.Join(mots, " ")
 	return strings.Join(strings.Fields(ligne), " ")
+}
+
+func corrigerMarqueursAvecNombre(ligne string) string {
+	mots := strings.Fields(ligne)
+	for i, mot := range mots {
+		if (mot == "(up," || mot == "(low," || mot == "(cap,") && i+1 < len(mots) {
+			nombre, err := strconv.Atoi(strings.TrimSuffix(mots[i+1], ")"))
+			if err == nil {
+				for j := i - 1; j >= 0 && nombre > 0; j-- {
+					if strings.Trim(mots[j], ".,!?:;'") != "" {
+						mots[j] = changerMot(mots[j], mot)
+						nombre--
+					}
+				}
+				mots[i] = ""
+				mots[i+1] = ""
+			}
+		}
+	}
+	return strings.Join(strings.Fields(strings.Join(mots, " ")), " ")
+}
+func changerMot(mot string, marqueur string) string {
+	if marqueur == "(up," {
+		return strings.ToUpper(mot)
+	}
+	if marqueur == "(low," {
+		return strings.ToLower(mot)
+	}
+	return strings.ToUpper(mot[:1]) + strings.ToLower(mot[1:])
 }
